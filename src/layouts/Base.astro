@@ -9,6 +9,7 @@ import Email from '../components/Email.astro';
 import Avatar from '../components/Avatar.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { getData, localize, splitPath, ui, type Lang } from '../i18n';
+import { hideFromSearch } from '../data/profile';
 
 interface Props {
   title?: string;
@@ -40,6 +41,7 @@ const hasPdf = fs.existsSync(nodePath.join(process.cwd(), 'public', 'cv.pdf'));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {hideFromSearch && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     {hasAlt && !canonicalPath && (
       <>

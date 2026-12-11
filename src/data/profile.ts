@@ -13,6 +13,10 @@ export const profile = {
     'Chitiphat Auvichien — M.Sc. student in theoretical and computational chemistry at Chulalongkorn University.',
 };
 
+// true: ask search engines not to list the site (noindex on every page; robots.txt blocks the CV PDF).
+// The owner wants the site unlisted while checking it (2026-12-11). Set to false to go public.
+export const hideFromSearch = true;
+
 // Set `url` to show a link; leave it empty to hide it.
 export const links: { label: string; url: string }[] = [
   { label: 'GitHub', url: 'https://github.com/Chitiphat-Auvichien' },
