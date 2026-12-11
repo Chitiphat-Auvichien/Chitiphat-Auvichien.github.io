@@ -7,6 +7,10 @@
     <title>Blog editor · Chitiphat Auvichien</title>
   </head>
   <body>
+    <!-- Marks this browser as the owner's: the site then shows a ✎ button linking here (see Base.astro). -->
+    <script>
+      try { localStorage.setItem('blogEditor', '1'); } catch (e) {}
+    </script>
     <!-- Sveltia CMS: blog editor. Settings are in config.yml next to this file. -->
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
   </body>
