@@ -8,4 +8,6 @@ tags: []
 draft: false
 ---
 
-Test an equation: $$ F = ma $$
+Test an equation:
+
+$$ F = ma $$
