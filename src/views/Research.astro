@@ -1,0 +1,90 @@
+---
+// Research page, shared by /research/ and /th/research/.
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import { getData, localize, splitPath } from '../i18n';
+
+const { lang } = splitPath(Astro.url.pathname);
+const { cv, profile } = getData(lang);
+const th = lang === 'th';
+const T = th
+  ? {
+      title: 'งานวิจัย',
+      description: `หัวข้อวิจัยของ ${profile.name}: โหมดการเคลื่อนที่ของโมเลกุล การวิเคราะห์การสั่น และการเรียนรู้ของเครื่องสำหรับเคมี`,
+      lede: 'เคมีทฤษฎีและเคมีคำนวณ โดยเน้นที่การเคลื่อนที่ของโมเลกุล',
+      motion: 'โหมดการเคลื่อนที่ของโมเลกุล',
+      ml: 'การเรียนรู้ของเครื่องสำหรับเคมี',
+      experience: 'ประสบการณ์วิจัย',
+    }
+  : {
+      title: 'Research',
+      description: 'Research interests of Chitiphat Auvichien: modes of molecular motion, vibrational analysis, and machine learning for chemistry.',
+      lede: 'Theoretical and computational chemistry, with a focus on how molecules move.',
+      motion: 'Modes of molecular motion',
+      ml: 'Machine learning for chemistry',
+      experience: 'Research experience',
+    };
+---
+<Base title={T.title} description={T.description}>
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+
+  <h2>{T.motion}</h2>
+  {th ? (
+    <>
+      <p>
+        วิธีมาตรฐานในการอธิบายการสั่นของโมเลกุลคือการวิเคราะห์โหมดปกติ (normal-mode analysis)
+        ซึ่งทำเมทริกซ์เฮสเซียนถ่วงมวล (mass-weighted Hessian) ให้เป็นเมทริกซ์ทแยงมุม
+        งานวิจัยนี้สนใจแนวทางอื่นที่ช่วยเสริมในการอธิบายการเคลื่อนที่ของโมเลกุล ซึ่งมาจากรูปทรงเรขาคณิตของโมเลกุลเอง
+        วิทยานิพนธ์ศึกษา<em>เทนเซอร์โมเมนต์ความเฉื่อยแบบขยาย</em> (expanded moment of inertia tensor, EMIT)
+        ซึ่งขยายแนวคิดของเทนเซอร์โมเมนต์ความเฉื่อยที่คุ้นเคย
+        และตั้งคำถามว่าโหมดการเคลื่อนที่ที่ได้จาก EMIT มีความหมายทางกายภาพอย่างไร และสัมพันธ์กับโหมดปกติอย่างไร
+      </p>
+      <p>
+        อีกคำถามหนึ่งที่เกี่ยวข้องคือ จะจำแนกโหมดการสั่น (vibrational mode) เช่น การยืด (stretching) การงอ (bending)
+        หรือการบิด (torsion) อย่างเป็นระบบและทำได้โดยอัตโนมัติได้อย่างไร
+      </p>
+    </>
+  ) : (
+    <>
+      <p>
+        The standard way to describe molecular vibrations is normal-mode analysis, which diagonalizes
+        the mass-weighted Hessian. I am interested in complementary descriptions of molecular motion
+        that come from the geometry of the molecule itself. My thesis work explores the <em>expanded moment of inertia tensor</em> (EMIT),
+        which generalizes the familiar moment of inertia tensor, and asks what its modes of motion
+        mean physically and how they relate to normal modes.
+      </p>
+      <p>
+        A related question is how to classify vibrational modes, for example as stretching, bending, or
+        torsional motions, in a way that is systematic and can be automated.
+      </p>
+    </>
+  )}
+
+  <h2>{T.ml}</h2>
+  {th ? (
+    <p>
+      ระหว่างฝึกงานวิจัยที่มหาวิทยาลัยแห่งชาติชิงหัว (National Tsing Hua University)
+      ได้ทำงานด้านการออกแบบย้อนกลับ (inverse design) ของสารเชิงซ้อนของโลหะทรานซิชันโดยอาศัยข้อมูล
+      และพัฒนาโครงข่ายประสาทเทียม (neural network) แบบการเรียนรู้ถ่ายโอน (transfer learning)
+      ที่ทำนายศักย์ครึ่งคลื่น (half-wave potential) ของสารเชิงซ้อนจากตัวแทนแฝง (latent representation) ของลิแกนด์
+      ซึ่งเรียนรู้มาด้วยออโตเอนโคเดอร์แบบแปรผันกึ่งมีผู้สอน (semi-supervised variational autoencoder)
+    </p>
+  ) : (
+    <p>
+      During a research internship at National Tsing Hua University, I worked on data-driven inverse
+      design of transition-metal complexes. I developed a transfer-learning neural network that
+      predicts the half-wave potentials of complexes from latent representations of their ligands,
+      which were learned by a semi-supervised variational autoencoder.
+    </p>
+  )}
+
+  <h2>{T.experience}</h2>
+  <EntryList entries={cv.research} />
+
+  {th ? (
+    <p class="small muted">รายการการนำเสนอผลงานเหล่านี้อยู่ในหน้า<a href={localize('/talks/', lang)}>การนำเสนอ</a></p>
+  ) : (
+    <p class="small muted">Presentations of this work are listed on the <a href="/talks/">Talks</a> page.</p>
+  )}
+</Base>

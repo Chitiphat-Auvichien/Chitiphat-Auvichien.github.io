@@ -1,0 +1,178 @@
+---
+// CV page, shared by /cv/ and /th/cv/. The PDF (public/cv.pdf, from `npm run cv-pdf`) is English only.
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import Email from '../components/Email.astro';
+import { getData, joinPlace, splitPath } from '../i18n';
+
+const { lang } = splitPath(Astro.url.pathname);
+const { profile, links, cv } = getData(lang);
+const hasPdf = fs.existsSync(path.join(process.cwd(), 'public', 'cv.pdf'));
+const shownLinks = links.filter((l) => l.url);
+const T =
+  lang === 'th'
+    ? {
+        title: 'ประวัติ',
+        description: `ประวัติการศึกษาและผลงานของ ${profile.name}`,
+        pdf: 'ดาวน์โหลด PDF (ภาษาอังกฤษ)',
+        education: 'การศึกษา',
+        research: 'ประสบการณ์วิจัย',
+        publications: 'ผลงานตีพิมพ์',
+        awards: 'ทุนการศึกษาและรางวัล',
+        talks: 'การนำเสนอผลงาน',
+        teaching: 'การสอน',
+        ta: 'ผู้ช่วยสอน',
+        olympiad: 'เคมีโอลิมปิก',
+        dept: 'ภาควิชาเคมี คณะวิทยาศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย',
+        outreach: 'กิจกรรมเผยแพร่ความรู้และกิจกรรมวิชาการ',
+        skills: 'ทักษะ',
+      }
+    : {
+        title: 'CV',
+        description: `Curriculum vitae of ${profile.name}.`,
+        pdf: 'Download PDF',
+        education: 'Education',
+        research: 'Research Experience',
+        publications: 'Publications',
+        awards: 'Scholarships and Awards',
+        talks: 'Presentations',
+        teaching: 'Teaching',
+        ta: 'Teaching Assistant',
+        olympiad: 'Chemistry Olympiad',
+        dept: 'Department of Chemistry, Chulalongkorn University',
+        outreach: 'Outreach and Academic Activities',
+        skills: 'Skills',
+      };
+---
+<Base title={T.title} description={T.description}>
+  <header class="cv-head">
+    <div>
+      <h1>{profile.name}</h1>
+      <p class="muted">
+        {profile.position} · {profile.affiliation}<br />
+        <Email />
+        {shownLinks.map((l) => (
+          <>
+            {' · '}
+            <a href={l.url}>{l.url.replace(/^https?:\/\//, '')}</a>
+          </>
+        ))}
+        <span class="print-only"> · chitiphat-auvichien.github.io</span>
+      </p>
+    </div>
+    {hasPdf && (
+      <a class="pdf screen-only" href="/cv.pdf" download="CV_Chitiphat_Auvichien.pdf">{T.pdf}</a>
+    )}
+  </header>
+
+  <h2>{T.education}</h2>
+  <EntryList entries={cv.education} />
+
+  <h2>{T.research}</h2>
+  <EntryList entries={cv.research} />
+
+  {cv.publications.length > 0 && (
+    <>
+      <h2>{T.publications}</h2>
+      <ol class="pubs" lang="en">
+        {cv.publications.map((p) => (
+          <li>
+            {p.authors} {p.title}. <em>{p.venue}</em> <strong>{p.year}</strong>.
+            {p.doi && <> <a href={`https://doi.org/${p.doi}`}>doi:{p.doi}</a></>}
+          </li>
+        ))}
+      </ol>
+    </>
+  )}
+
+  <h2>{T.awards}</h2>
+  <EntryList entries={cv.awards} compact />
+
+  <h2>{T.talks}</h2>
+  <EntryList
+    compact
+    entries={cv.talks.map((t) => ({ period: t.date, title: t.title, org: joinPlace(lang, t.event, t.place) }))}
+  />
+
+  <h2>{T.teaching}</h2>
+  <EntryList
+    compact
+    entries={[
+      {
+        period: T.ta,
+        title: cv.teaching.ta.map((c) => `${c.code} ${c.name}`).join('; '),
+        org: T.dept,
+      },
+      { period: T.olympiad, title: cv.teaching.olympiad.join('; ') },
+    ]}
+  />
+
+  <h2>{T.outreach}</h2>
+  <EntryList compact entries={cv.outreach.map(({ bullets: _b, ...rest }) => rest)} />
+
+  <h2>{T.skills}</h2>
+  <EntryList compact entries={cv.skills.map((s) => ({ period: s.area, title: s.items }))} />
+</Base>
+
+<style>
+  .cv-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .cv-head p {
+    font-size: 0.93rem;
+  }
+  .pdf {
+    flex: none;
+    font-size: 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.35rem 0.75rem;
+    text-decoration: none;
+    margin-top: 0.5rem;
+  }
+  .pdf:hover {
+    border-color: currentColor;
+  }
+  .pubs {
+    padding-left: 1.3rem;
+  }
+  .print-only {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 16mm 16mm 18mm;
+    }
+    :global(html) {
+      font-size: 10pt;
+    }
+    :global(main) {
+      max-width: none !important;
+      padding: 0 !important;
+    }
+    :global(a) {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+    :global(h2) {
+      margin-top: 1.4rem;
+      break-after: avoid;
+    }
+    :global(.entries > li) {
+      break-inside: avoid;
+    }
+    .screen-only {
+      display: none;
+    }
+    .print-only {
+      display: inline;
+    }
+  }
+</style>

@@ -1,0 +1,95 @@
+---
+// Talks page, shared by /talks/ and /th/talks/.
+import Base from '../layouts/Base.astro';
+import { getData, joinPlace, splitPath } from '../i18n';
+
+const { lang } = splitPath(Astro.url.pathname);
+const { cv, profile } = getData(lang);
+const T =
+  lang === 'th'
+    ? {
+        title: 'การนำเสนอ',
+        description: `การนำเสนอผลงานและเวิร์กช็อปของ ${profile.name}`,
+        lede: 'การนำเสนอผลงานและการเข้าร่วมเวิร์กช็อป',
+        talks: 'การนำเสนอผลงาน',
+        workshops: 'เวิร์กช็อปที่เข้าร่วม',
+      }
+    : {
+        title: 'Talks',
+        description: `Presentations and workshops of ${profile.name}.`,
+        lede: 'Presentations and workshops.',
+        talks: 'Presentations',
+        workshops: 'Workshops attended',
+      };
+---
+<Base title={T.title} description={T.description}>
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+
+  <h2>{T.talks}</h2>
+  <ol class="talks">
+    {cv.talks.map((t) => (
+      <li>
+        <div class="date">{t.date}</div>
+        <div>
+          <div class="title" lang="en">{t.title}</div>
+          <div class="where">{joinPlace(lang, t.event, t.place)}</div>
+          {t.award && <div class="award">{t.award}</div>}
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <h2>{T.workshops}</h2>
+  <ol class="talks">
+    {cv.workshops.map((w) => (
+      <li>
+        <div class="date">{w.date}</div>
+        <div>
+          <div class="title" lang="en">{w.title}</div>
+          <div class="where">{w.detail}</div>
+        </div>
+      </li>
+    ))}
+  </ol>
+</Base>
+
+<style>
+  .talks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .talks li {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0 1.25rem;
+    margin-bottom: 1.2rem;
+  }
+  .date {
+    color: var(--muted);
+    font-size: 0.88rem;
+    padding-top: 0.15rem;
+  }
+  .title {
+    font-weight: 600;
+  }
+  .where {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .award {
+    font-size: 0.9rem;
+    font-style: italic;
+  }
+  /* Thai has no italics; use colour instead. */
+  :lang(th) .award {
+    font-style: normal;
+    color: var(--accent);
+  }
+  @media (max-width: 560px) {
+    .talks li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

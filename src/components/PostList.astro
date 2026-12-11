@@ -1,0 +1,65 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/posts';
+import { localize, splitPath, ui } from '../i18n';
+const { posts } = Astro.props as { posts: CollectionEntry<'blog'>[] };
+// Every post is listed on both language versions of the site; the page language sets the date format
+// and the link (/blog/... or /th/blog/...). A tag marks posts written in the other language.
+const { lang } = splitPath(Astro.url.pathname);
+const T = ui[lang];
+---
+<ul class="posts">
+  {posts.map((p) => (
+    <li>
+      <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date, lang)}</time>
+      <div lang={p.data.lang}>
+        <a href={localize(`/blog/${p.id}/`, lang)}>{p.data.title}</a>
+        {p.data.lang !== lang && <span class="tag" lang={p.data.lang}>{T.postLangTag[p.data.lang]}</span>}
+        {p.data.draft && <span class="tag draft" lang={lang}>{T.draft}</span>}
+        {p.data.description && <div class="desc">{p.data.description}</div>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .posts li {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0 1.25rem;
+    margin-bottom: 1rem;
+  }
+  time {
+    color: var(--muted);
+    font-size: 0.88rem;
+    padding-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .desc {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .tag {
+    font-size: 0.72rem;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    border-radius: 3px;
+    padding: 0 0.35rem;
+    margin-left: 0.45rem;
+    vertical-align: 0.12em;
+  }
+  .draft {
+    color: #b3541e;
+    border-color: currentColor;
+  }
+  @media (max-width: 560px) {
+    .posts li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

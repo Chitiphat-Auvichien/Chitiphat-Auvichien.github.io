@@ -1,0 +1,24 @@
+# build output and dependencies
+dist/
+.astro/
+node_modules/
+
+# private source documents: the original CV contains a phone number and unpublished work
+*.docx
+*.doc
+
+# private notes and originals (the repository is public)
+# CLAUDE.md mentions unpublished work and future plans; keep it on this computer only.
+CLAUDE.md
+.claude/
+# full-size original photos (the site uses the cropped public/photo.jpg)
+/IMG_*
+/*.heic
+/*.HEIC
+
+# editor / OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.env

@@ -1,0 +1,11 @@
+---
+// Content and layout: src/views/Post.astro (shared with /th/blog/).
+import Post from '../../views/Post.astro';
+import { getPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+---
+<Post post={Astro.props.post} />

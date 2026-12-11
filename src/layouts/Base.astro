@@ -1,0 +1,428 @@
+---
+import fs from 'node:fs';
+import nodePath from 'node:path';
+import '@fontsource-variable/arimo';
+import '@fontsource-variable/arimo/wght-italic.css';
+import '@fontsource-variable/noto-sans-thai';
+import '../styles/global.css';
+import Email from '../components/Email.astro';
+import Avatar from '../components/Avatar.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { getData, localize, splitPath, ui, type Lang } from '../i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Canonical path, if not this page's own (Thai and English copies of a blog post). */
+  canonicalPath?: string;
+  /** false: this page has no version in the other language (404). */
+  hasAlt?: boolean;
+}
+
+// The language comes from the URL: /th/... is Thai.
+const { lang, path: basePath } = splitPath(Astro.url.pathname);
+const { profile, links, nav } = getData(lang);
+const T = ui[lang];
+const other: Lang = lang === 'th' ? 'en' : 'th';
+const { title, description = profile.description, canonicalPath, hasAlt = true } = Astro.props;
+const pageTitle = title ? `${title} · ${profile.name}` : profile.name;
+const path = basePath.replace(/\/?$/, '/');
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const altHref = localize(path, other);
+const shownLinks = links.filter((l) => l.url);
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
+const hasPdf = fs.existsSync(nodePath.join(process.cwd(), 'public', 'cv.pdf'));
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {hasAlt && !canonicalPath && (
+      <>
+        <link rel="alternate" hreflang="en" href={new URL(path, Astro.site)} />
+        <link rel="alternate" hreflang="th" href={new URL(localize(path, 'th'), Astro.site)} />
+      </>
+    )}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name} — Blog`} href="/rss.xml" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        // Theme before first paint: the visitor's saved choice, otherwise the system setting.
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        root.dataset.theme = saved === 'light' || saved === 'dark' ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{T.skip}</a>
+
+    <div class="shell">
+      <!-- Laptop and wider: profile sidebar that stays in view while scrolling. -->
+      <aside class="sidebar" aria-label={T.profile}>
+        <div class="sidebar-inner">
+          <a href={localize('/', lang)} class="sb-avatar" aria-label={T.home}><Avatar size={148} /></a>
+          <a href={localize('/', lang)} class="sb-name">{profile.name}</a>
+          <p class="sb-role">
+            {profile.position}<br />
+            <span class="muted">{profile.affiliation}</span><br />
+            <span class="faint">{profile.location}</span>
+          </p>
+          <ul class="sb-links">
+            <li><Email /></li>
+            {shownLinks.map((l) => (
+              <li><a href={l.url} rel="me">{l.label}</a></li>
+            ))}
+            <li>
+              {hasPdf ? (
+                <a href="/cv.pdf" download="CV_Chitiphat_Auvichien.pdf">{T.cvPdf}</a>
+              ) : (
+                <a href={localize('/cv/', lang)}>{T.cv}</a>
+              )}
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="content-col">
+        <header class="site-header">
+          <a class="name" href={localize('/', lang)}>{profile.name}</a>
+          <nav id="site-nav" aria-label={T.mainMenu}>
+            {nav.map((item) => (
+              <a href={localize(item.href, lang)} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            ))}
+          </nav>
+          <div class="tools">
+            {hasAlt && (
+              <a class="lang-btn" href={altHref} hreflang={other} lang={other} aria-label={T.switchAria} title={T.switchAria}>{T.switchLabel}</a>
+            )}
+            <ThemeToggle toDark={T.themeToDark} toLight={T.themeToLight} />
+            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
+              <span class="menu-icon" aria-hidden="true"></span>
+              <span class="menu-label">{T.menu}</span>
+            </button>
+          </div>
+        </header>
+
+        <main id="main">
+          <slot />
+        </main>
+
+        <footer class="site-footer">
+          <p>
+            <Email />
+            {shownLinks.map((l) => (
+              <>
+                <span class="sep">·</span>
+                <a href={l.url}>{l.label}</a>
+              </>
+            ))}
+            <span class="sep">·</span>
+            <a href="/rss.xml">RSS</a>
+          </p>
+          <p class="faint">© {new Date().getFullYear()} {profile.name}</p>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+      const header = document.querySelector('.site-header');
+      btn?.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        header?.classList.toggle('open', open);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  /* ---------- shared ---------- */
+  .shell {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+  .content-col {
+    min-width: 0;
+  }
+  main {
+    min-height: 60vh;
+    max-width: var(--measure);
+    margin: 0 auto;
+  }
+  .sidebar {
+    display: none;
+  }
+
+  /* ---------- header / menu ---------- */
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 1.3rem 0 1rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 2.5rem;
+  }
+  .name {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-right: auto;
+  }
+  /* Theme switch (and the phone menu button) at the right end of the header. */
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .lang-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1rem;
+    height: 2.1rem;
+    padding: 0 0.55rem;
+    font-size: 0.85rem;
+    line-height: 1;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+  }
+  .lang-btn:hover {
+    color: var(--ink);
+    border-color: currentColor;
+  }
+  @media print {
+    .lang-btn {
+      display: none;
+    }
+  }
+  /* Below the laptop layout the menu gets its own row under the name and buttons, so longer
+     (Thai) labels never push the buttons onto a row of their own. */
+  nav {
+    order: 3;
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.25rem;
+    font-size: 0.95rem;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--ink);
+  }
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.35em;
+    text-decoration-thickness: 2px;
+  }
+  .menu-btn {
+    display: none;
+  }
+
+  /* ---------- phone: collapsible menu ---------- */
+  @media (max-width: 639.98px) {
+    .site-header {
+      align-items: center;
+      padding: 0.9rem 0;
+      margin-bottom: 2rem;
+    }
+    :global(html.js) .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: none;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      height: 2.1rem;
+      padding: 0 0.7rem;
+      cursor: pointer;
+    }
+    /* Icon only on phones, so the name and three buttons fit on one row; screen readers still
+       read the label. */
+    .menu-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .menu-icon,
+    .menu-icon::before,
+    .menu-icon::after {
+      display: block;
+      width: 16px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 1px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .menu-icon::before,
+    .menu-icon::after {
+      content: '';
+      position: absolute;
+    }
+    .menu-icon::before {
+      top: -5px;
+    }
+    .menu-icon::after {
+      top: 5px;
+    }
+    .open .menu-icon {
+      background: transparent;
+    }
+    .open .menu-icon::before {
+      transform: translateY(5px) rotate(45deg);
+    }
+    .open .menu-icon::after {
+      transform: translateY(-5px) rotate(-45deg);
+    }
+    nav {
+      flex-direction: column;
+      gap: 0;
+      font-size: 1.05rem;
+    }
+    nav a {
+      padding: 0.6rem 0;
+      border-top: 1px solid var(--rule);
+    }
+    nav a[aria-current='page'] {
+      text-decoration: none;
+      font-weight: 600;
+    }
+    :global(html.js) .site-header:not(.open) nav {
+      display: none;
+    }
+  }
+
+  /* ---------- laptop and wider: sidebar layout ---------- */
+  @media (min-width: 1024px) {
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      gap: 0 clamp(2.5rem, 5vw, 5rem);
+    }
+    .sidebar {
+      display: block;
+    }
+    .sidebar-inner {
+      position: sticky;
+      top: 0;
+      padding: 3.2rem 0 2rem;
+      max-height: 100vh;
+      overflow-y: auto;
+    }
+    .sb-avatar {
+      display: inline-block;
+      text-decoration: none;
+      margin-bottom: 1.2rem;
+    }
+    .sb-name {
+      display: block;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      margin-bottom: 0.6rem;
+    }
+    .sb-role {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 1.4rem;
+    }
+    .sb-links {
+      list-style: none;
+      padding: 1rem 0 0;
+      margin: 0;
+      border-top: 1px solid var(--rule);
+      font-size: 0.92rem;
+    }
+    .sb-links li + li {
+      margin-top: 0.45rem;
+    }
+    .site-header {
+      padding-top: 3.2rem;
+    }
+    .site-header .name {
+      display: none;
+    }
+    nav {
+      order: 0;
+      flex-basis: auto;
+    }
+    .tools {
+      margin-left: auto;
+    }
+    main {
+      margin: 0;
+    }
+  }
+
+  /* ---------- footer ---------- */
+  .site-footer {
+    max-width: var(--measure);
+    margin: 5rem auto 0;
+    border-top: 1px solid var(--rule);
+    padding: 1.5rem 0 2.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  @media (min-width: 1024px) {
+    .site-footer {
+      margin-left: 0;
+    }
+  }
+  .site-footer p {
+    margin: 0 0 0.3rem;
+  }
+  .sep {
+    margin: 0 0.5rem;
+    color: var(--faint);
+  }
+  .faint {
+    color: var(--faint);
+  }
+
+  @media print {
+    .sidebar,
+    .site-header,
+    .site-footer {
+      display: none !important;
+    }
+    .shell {
+      display: block;
+      max-width: none;
+      padding: 0;
+    }
+    main {
+      max-width: none;
+    }
+  }
+</style>

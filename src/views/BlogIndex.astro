@@ -1,0 +1,30 @@
+---
+// Blog list, shared by /blog/ and /th/blog/. Both list every post, in either language.
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getData, splitPath } from '../i18n';
+import { getPosts } from '../lib/posts';
+
+const { lang } = splitPath(Astro.url.pathname);
+const { profile } = getData(lang);
+const posts = await getPosts();
+const T =
+  lang === 'th'
+    ? {
+        title: 'บล็อก',
+        description: `บันทึกและบทความของ ${profile.name} ทั้งภาษาไทยและภาษาอังกฤษ`,
+        lede: 'บันทึกเรื่องเคมี งานวิจัย และการเรียนรู้ ทั้งภาษาไทยและภาษาอังกฤษ',
+        empty: 'ยังไม่มีบทความ',
+      }
+    : {
+        title: 'Blog',
+        description: `Notes and posts by ${profile.name}, in English and Thai.`,
+        lede: 'Notes on chemistry, research, and learning, in English and Thai.',
+        empty: 'No posts yet.',
+      };
+---
+<Base title={T.title} description={T.description}>
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+  {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">{T.empty}</p>}
+</Base>

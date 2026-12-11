@@ -1,0 +1,20 @@
+---
+// Email link assembled in the browser so the address is not plain text in the HTML.
+import { profile } from '../data/profile';
+const { user, domain } = profile.email;
+const { label } = Astro.props as { label?: string };
+---
+<span class="email" data-u={user.split('').reverse().join('')} data-d={domain.split('').reverse().join('')} data-label={label ?? ''}>
+  <noscript>{user} [at] {domain}</noscript>
+</span>
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>('.email')) {
+    if (el.querySelector('a')) continue;
+    const rev = (s: string | undefined) => (s ?? '').split('').reverse().join('');
+    const addr = `${rev(el.dataset.u)}@${rev(el.dataset.d)}`;
+    const a = document.createElement('a');
+    a.href = `mailto:${addr}`;
+    a.textContent = el.dataset.label || addr;
+    el.replaceChildren(a);
+  }
+</script>

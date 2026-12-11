@@ -1,0 +1,140 @@
+---
+// Home / About page, shared by / and /th/. The language comes from the URL.
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import Email from '../components/Email.astro';
+import PostList from '../components/PostList.astro';
+import { getData, localize, splitPath, ui } from '../i18n';
+import { advisorTh } from '../data/profile.th';
+import { getPosts } from '../lib/posts';
+
+const { lang } = splitPath(Astro.url.pathname);
+const { profile, links } = getData(lang);
+const recent = (await getPosts()).slice(0, 3);
+const shownLinks = links.filter((l) => l.url);
+const th = lang === 'th';
+const T = th
+  ? { about: 'เกี่ยวกับ', interests: 'หัวข้อที่สนใจ', more: 'อ่านเพิ่มเติมเกี่ยวกับงานวิจัย', recent: 'บทความล่าสุด' }
+  : { about: 'About', interests: 'Research interests', more: 'More about my research', recent: 'Recent posts' };
+---
+<Base>
+  <h1 class="lg-only">{T.about}</h1>
+  <section class="intro below-lg">
+    <Avatar />
+    <div>
+      <h1>{profile.name}</h1>
+      <p class="role">
+        {profile.position}<br />
+        {profile.affiliation}<br />
+        <span class="muted">{profile.location}</span>
+      </p>
+      <p class="contact small">
+        <Email />
+        {shownLinks.map((l) => (
+          <>
+            <span class="sep">·</span>
+            <a href={l.url}>{l.label}</a>
+          </>
+        ))}
+      </p>
+    </div>
+  </section>
+
+  {th ? (
+    <section>
+      <p>
+        ปัจจุบันกำลังศึกษาระดับปริญญาโท สาขาวิชาเคมี ที่จุฬาลงกรณ์มหาวิทยาลัย กรุงเทพฯ โดยมี {advisorTh} เป็นอาจารย์ที่ปรึกษา
+        งานวิจัยอยู่ในสาขาเคมีทฤษฎีและเคมีคำนวณ (theoretical and computational chemistry)
+        ศึกษาว่าการเคลื่อนที่ของโมเลกุลสามารถอธิบายและจำแนกได้อย่างไร
+        ด้วยแนวทางที่อาศัยเทนเซอร์ (tensor) เช่น เทนเซอร์โมเมนต์ความเฉื่อยแบบขยาย (expanded moment of inertia tensor)
+        ควบคู่กับการวิเคราะห์การสั่น (vibrational analysis) แบบดั้งเดิม
+      </p>
+      <p>
+        นอกจากนี้ยังสนใจการเรียนรู้ของเครื่อง (machine learning) สำหรับงานด้านเคมี
+        ระหว่างฝึกงานวิจัยที่มหาวิทยาลัยแห่งชาติชิงหัว (National Tsing Hua University) ไต้หวัน
+        ได้พัฒนาแบบจำลองโครงข่ายประสาทเทียม (neural network) สำหรับการออกแบบย้อนกลับ (inverse design)
+        ของสารเชิงซ้อนของโลหะทรานซิชัน (transition-metal complex)
+      </p>
+      <p>
+        นอกเหนือจากงานวิจัย ยังทำหน้าที่ผู้ช่วยสอนในรายวิชาเคมีทั่วไป ช่วยเตรียมนักเรียนสำหรับการแข่งขันเคมีโอลิมปิก
+        และจัดกิจกรรมเผยแพร่ความรู้ทางเคมี สำเร็จการศึกษาปริญญาวิทยาศาสตรบัณฑิต สาขาวิชาเคมี
+        จากจุฬาลงกรณ์มหาวิทยาลัย ด้วยเกียรตินิยมอันดับหนึ่ง
+      </p>
+    </section>
+  ) : (
+    <section>
+      <p>
+        I am an M.Sc. student in Chemistry at Chulalongkorn University in Bangkok, working with
+        Dr. Nattapong Paiboonvorachat. My research is in theoretical and computational chemistry. I
+        study how the motions of molecules can be described and classified, using tensor-based
+        approaches such as the expanded moment of inertia tensor alongside conventional vibrational
+        analysis.
+      </p>
+      <p>
+        I am also interested in machine learning for chemistry. During a research internship at
+        National Tsing Hua University in Taiwan, I built neural-network models for the inverse design
+        of transition-metal complexes.
+      </p>
+      <p>
+        Beyond research, I work as a teaching assistant for general chemistry courses, help prepare
+        students for the Chemistry Olympiad, and organize chemistry outreach activities. I received my
+        B.Sc. in Chemistry from Chulalongkorn University with First Class Honors.
+      </p>
+    </section>
+  )}
+
+  <h2>{T.interests}</h2>
+  {th ? (
+    <ul>
+      <li>โหมดการเคลื่อนที่ของโมเลกุลและการวิเคราะห์การสั่น</li>
+      <li>การอธิบายโครงสร้างและการเคลื่อนที่ของโมเลกุลด้วยเทนเซอร์</li>
+      <li>การเรียนรู้ของเครื่องสำหรับการทำนายสมบัติและการออกแบบโมเลกุล</li>
+      <li>เคมีศึกษา (chemistry education)</li>
+    </ul>
+  ) : (
+    <ul>
+      <li>Modes of molecular motion and vibrational analysis</li>
+      <li>Tensor-based descriptions of molecular structure and motion</li>
+      <li>Machine learning for molecular property prediction and design</li>
+      <li>Chemistry education</li>
+    </ul>
+  )}
+  <p class="small"><a href={localize('/research/', lang)}>{T.more} →</a></p>
+
+  {recent.length > 0 && (
+    <>
+      <h2>{T.recent}</h2>
+      <PostList posts={recent} />
+      <p class="small"><a href={localize('/blog/', lang)}>{ui[lang].allPosts} →</a></p>
+    </>
+  )}
+</Base>
+
+<style>
+  .intro {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: 2.5rem;
+  }
+  .role {
+    margin: 0 0 0.6rem;
+  }
+  .contact {
+    margin: 0;
+  }
+  .sep {
+    margin: 0 0.5rem;
+    color: var(--faint);
+  }
+  @media (max-width: 560px) {
+    .intro {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+    .intro :global(.avatar) {
+      --size: 112px !important;
+    }
+  }
+</style>

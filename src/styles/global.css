@@ -1,0 +1,279 @@
+/* Minimal academic style: clean sans-serif text, generous whitespace, one quiet accent colour. */
+
+:root {
+  --ink: #1b1b1f;
+  --muted: #5d6068;
+  --faint: #8a8d94;
+  --rule: #e3e3e6;
+  --bg: #ffffff;
+  --accent: #1f4e79;
+  --accent-hover: #12304d;
+  --code-bg: #f5f5f7;
+  /* Layout: phone < 640px <= tablet < 1024px <= laptop (sidebar layout). */
+  --measure: 48rem; /* max width of the text column */
+  --sidebar: 16rem; /* laptop profile sidebar */
+  --page-max: 72rem; /* whole page on very wide screens */
+  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  /* Arimo has the same letter widths as Arial (the font of the Word CV); Noto Sans Thai covers Thai text. */
+  --font: 'Arimo Variable', 'Noto Sans Thai Variable', Arial, Helvetica, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
+  color-scheme: light dark;
+}
+
+/* Dark colours. Base.astro's head script sets data-theme on <html> from the visitor's choice (theme
+   switch, saved in localStorage) or, failing that, from the system setting. Without JS the media query
+   alone decides. Keep the two blocks below identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ink: #e6e6e8;
+    --muted: #a6a8ae;
+    --faint: #7c7f86;
+    --rule: #2c2d31;
+    --bg: #141517;
+    --accent: #8db8e3;
+    --accent-hover: #b6d3f0;
+    --code-bg: #1e1f22;
+  }
+}
+
+:root[data-theme='dark'] {
+  --ink: #e6e6e8;
+  --muted: #a6a8ae;
+  --faint: #7c7f86;
+  --rule: #2c2d31;
+  --bg: #141517;
+  --accent: #8db8e3;
+  --accent-hover: #b6d3f0;
+  --code-bg: #1e1f22;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* Always print in light colours (same values as the top of :root). */
+@media print {
+  :root,
+  :root[data-theme] {
+    --ink: #1b1b1f;
+    --muted: #5d6068;
+    --faint: #8a8d94;
+    --rule: #e3e3e6;
+    --bg: #ffffff;
+    --accent: #1f4e79;
+    --accent-hover: #12304d;
+    --code-bg: #f5f5f7;
+    color-scheme: light;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 640px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1600px) {
+  html {
+    font-size: 19px;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+/* Thai text needs a little more line height for stacked vowels and tone marks. */
+:lang(th) {
+  line-height: 1.85;
+}
+
+/* English text inside a Thai page (titles of talks, etc.) keeps the normal line height. */
+:lang(th) [lang='en'] {
+  line-height: 1.6;
+}
+
+/* Thai type has no italics (browsers fake a slant); emphasise with weight instead. */
+:lang(th) em {
+  font-style: normal;
+  font-weight: 600;
+}
+:lang(th) [lang='en'] em {
+  font-style: italic;
+  font-weight: inherit;
+}
+
+/* Show/hide by layout: .lg-only on laptop (sidebar) layout, .below-lg on tablet and phone. */
+.lg-only {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .lg-only {
+    display: revert;
+  }
+  .below-lg {
+    display: none !important;
+  }
+}
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+
+h1 {
+  font-size: 2rem;
+  margin: 0 0 0.4rem;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin: 2.6rem 0 0.9rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 1.8rem 0 0.4rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+ul {
+  padding-left: 1.2rem;
+}
+
+li + li {
+  margin-top: 0.25rem;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+code {
+  background: var(--code-bg);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+
+pre {
+  background: var(--code-bg) !important;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border-radius: 4px;
+  line-height: 1.45;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2rem 0;
+}
+
+blockquote {
+  margin: 1.2rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--rule);
+  color: var(--muted);
+}
+
+table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.35rem 0.75rem 0.35rem 0;
+  text-align: left;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.88rem;
+}
+
+.lede {
+  font-size: 1.08rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--bg);
+  padding: 0.4rem 0.6rem;
+  z-index: 10;
+}
+
+/* KaTeX: keep inline formulas on one line; let wide display equations scroll on phones. */
+.katex {
+  white-space: nowrap;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0;
+}

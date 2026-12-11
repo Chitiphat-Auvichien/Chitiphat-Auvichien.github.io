@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# Blog editor (Sveltia CMS) at /admin/. Saving a post commits it to GitHub, and the site redeploys.
+# The fields must match the blog schema in src/content.config.ts.
+
+backend:
+  name: github
+  repo: Chitiphat-Auvichien/Chitiphat-Auvichien.github.io
+  branch: main
+
+app_title: Blog editor
+site_url: https://chitiphat-auvichien.github.io
+display_url: https://chitiphat-auvichien.github.io/blog/
+
+# Pictures uploaded in posts. They are shrunk and converted to WebP in the browser before upload.
+media_folder: public/images/blog
+public_folder: /images/blog
+media_libraries:
+  all:
+    slugify_filename: true
+    transformations:
+      raster_image:
+        format: webp
+        quality: 85
+        width: 1600
+        height: 1600
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    folder: src/content/blog
+    extension: md
+    format: frontmatter
+    create: true
+    # The file name becomes the address: /blog/<url>/
+    slug: '{{fields.url}}'
+    preview_path: /blog/{{slug}}/
+    sortable_fields: [date, title]
+    summary: '{{title}} ({{date}})'
+    fields:
+      - name: title
+        label: Title
+        widget: string
+      - name: url
+        label: Web address
+        widget: string
+        hint: >-
+          Short English words joined by hyphens, e.g. normal-modes. The post will be at /blog/normal-modes/.
+          It is used only when the post is first saved.
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase English letters, numbers and hyphens only']
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        picker_utc: true
+      - name: description
+        label: Short description
+        widget: string
+        required: false
+        hint: One sentence shown in the post list and in link previews.
+      - name: lang
+        label: Language
+        widget: select
+        options:
+          - { label: English, value: en }
+          - { label: Thai, value: th }
+        default: en
+      - name: tags
+        label: Tags
+        widget: list
+        required: false
+        hint: Separate tags with commas.
+      - name: draft
+        label: Draft (hidden from the website)
+        widget: boolean
+        default: false
+        required: false
+        hint: >-
+          Drafts do not appear on the website, but the source files are public on GitHub, so anyone
+          looking at the repository can read them.
+      - name: body
+        label: Text
+        widget: markdown
+        hint: >-
+          For equations, switch the editor to Markdown mode and write $E = h\nu$ (inline) or
+          $$ ... $$ (on its own line).

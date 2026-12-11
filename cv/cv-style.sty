@@ -1,0 +1,102 @@
+% cv-style.sty: design of the downloadable CV (public/cv.pdf).
+% Content is NOT written here: scripts/cv-pdf.mjs generates cv.tex from src/data/*.ts and compiles it
+% with XeLaTeX. Change the look here; change the content in src/data/cv.ts.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cv-style}[2026/12/04 Modern academic CV]
+
+% ---------- page ----------
+\RequirePackage[a4paper,top=17mm,bottom=20mm,left=19mm,right=19mm,footskip=10mm]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedbottom
+
+% ---------- fonts: Libertinus Serif (the Linux Libertine family used in many academic journals) ----------
+\RequirePackage{fontspec}
+\setmainfont{LibertinusSerif}[
+  Extension      = .otf,
+  UprightFont    = *-Regular,
+  BoldFont       = *-Semibold,
+  ItalicFont     = *-Italic,
+  BoldItalicFont = *-SemiboldItalic,
+  Ligatures      = TeX,
+]
+\RequirePackage{microtype}
+\RequirePackage{fontawesome5}
+\frenchspacing % no extra space after the periods in "M.Sc." and "Prof."
+
+% ---------- colours (match the website) ----------
+\RequirePackage{xcolor}
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{muted}{HTML}{5A5E66}
+\definecolor{rulegray}{HTML}{BFC4CC}
+
+% ---------- section titles: "Education ————" in the accent colour ----------
+\RequirePackage[explicit]{titlesec}
+\newcommand{\cvfillrule}{{\color{rulegray}\leaders\hrule height 0.58ex depth -0.52ex\hfill}}
+\titleformat{\section}{\fontsize{12.5}{15}\selectfont\bfseries\color{accent}}{}{0pt}{#1\hspace{0.55em}\cvfillrule}
+\titlespacing*{\section}{0pt}{13pt}{7pt}
+
+% ---------- lists ----------
+\RequirePackage{enumitem}
+\setlist[itemize]{nosep, leftmargin=1.05em, label={\color{accent}\scriptsize\textbullet}, topsep=2pt, itemsep=1pt}
+
+% ---------- entries: date column on the left, content on the right ----------
+\newlength{\cvdatewidth}\setlength{\cvdatewidth}{2.85cm}
+\newlength{\cvgap}\setlength{\cvgap}{4.5mm}
+\newlength{\cvbodywidth}
+\AtBeginDocument{\setlength{\cvbodywidth}{\dimexpr\linewidth-\cvdatewidth-\cvgap\relax}}
+
+% \cventry{date}{body}: one dated block. Blocks never split across pages.
+% \leavevmode before any \color: a colour special at the top of a [t] minipage would otherwise become
+% its first "line" and push the text half a line down, out of alignment with the other column.
+\newcommand{\cventry}[2]{%
+  \par\noindent
+  \begin{minipage}[t]{\cvdatewidth}\leavevmode\raggedright\small\color{muted}#1\end{minipage}%
+  \hspace{\cvgap}%
+  \begin{minipage}[t]{\cvbodywidth}\leavevmode\raggedright #2\end{minipage}%
+  \par\vspace{6.5pt}}
+
+% Compact version for one- or two-line items (awards, talks, activities).
+\newcommand{\cvitem}[2]{%
+  \par\noindent
+  \begin{minipage}[t]{\cvdatewidth}\leavevmode\raggedright\small\color{muted}#1\end{minipage}%
+  \hspace{\cvgap}%
+  \begin{minipage}[t]{\cvbodywidth}\leavevmode\raggedright #2\end{minipage}%
+  \par\vspace{3.5pt}}
+
+\newcommand{\cvtitle}[1]{{\bfseries #1}}
+\newcommand{\cvorg}[1]{\\{\color{muted}#1}}
+\newcommand{\cvnote}[1]{\\{\small\itshape\color{muted}#1}}
+\newcommand{\cvaward}[1]{\\{\small\color{accent}\faAward\hspace{0.35em}\itshape #1}}
+
+% ---------- header ----------
+% \cvheader{name}{position}{affiliation}{contact line}
+\newcommand{\cvheader}[4]{%
+  {\fontsize{27}{31}\selectfont\color{accent}#1\par}
+  \vspace{5pt}
+  {\large #2\par}
+  \vspace{1pt}
+  {\color{muted}#3\par}
+  \vspace{6pt}
+  {\small #4\par}
+  \vspace{5pt}
+  {\color{accent}\rule{\linewidth}{0.8pt}\par}
+  \vspace{2pt}}
+\newcommand{\cvcontact}[3]{{\color{accent}#1}\hspace{0.4em}\href{#2}{#3}}
+\newcommand{\cvsep}{\hspace{1.1em}}
+
+% ---------- footer ----------
+\RequirePackage{lastpage}
+\RequirePackage{fancyhdr}
+\fancypagestyle{cv}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[L]{\footnotesize\color{muted}\cvfootleft}%
+  \fancyfoot[R]{\footnotesize\color{muted}\thepage\,/\,\pageref*{LastPage}}}
+\newcommand{\cvfootleft}{}
+
+% ---------- links and PDF metadata ----------
+\RequirePackage[hidelinks]{hyperref}
+\urlstyle{same}
+
+\endinput

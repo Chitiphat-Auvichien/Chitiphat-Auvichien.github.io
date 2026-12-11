@@ -1,0 +1,66 @@
+---
+// Teaching & Outreach page, shared by /teaching/ and /th/teaching/.
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import { getData, splitPath } from '../i18n';
+
+const { lang } = splitPath(Astro.url.pathname);
+const { cv, profile } = getData(lang);
+const T =
+  lang === 'th'
+    ? {
+        title: 'การสอนและกิจกรรมเผยแพร่ความรู้',
+        description: `งานผู้ช่วยสอน การติวเคมีโอลิมปิก และกิจกรรมเผยแพร่ความรู้ทางเคมีของ ${profile.name}`,
+        lede: 'สอนเคมีในห้องเรียน และส่งต่อความรู้ทางเคมีนอกห้องเรียน',
+        ta: 'ผู้ช่วยสอน',
+        dept: 'ภาควิชาเคมี คณะวิทยาศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย',
+        olympiad: 'เคมีโอลิมปิก',
+        outreach: 'กิจกรรมเผยแพร่ความรู้และกิจกรรมวิชาการ',
+      }
+    : {
+        title: 'Teaching & Outreach',
+        description: `Teaching assistant work, Chemistry Olympiad training and chemistry outreach by ${profile.name}.`,
+        lede: 'Teaching chemistry in the classroom and sharing it beyond.',
+        ta: 'Teaching assistant',
+        dept: 'Department of Chemistry, Chulalongkorn University',
+        olympiad: 'Chemistry Olympiad',
+        outreach: 'Outreach and academic activities',
+      };
+---
+<Base title={T.title} description={T.description}>
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+
+  <h2>{T.ta}</h2>
+  <p class="muted small">{T.dept}</p>
+  <table class="courses">
+    <tbody>
+      {cv.teaching.ta.map((c) => (
+        <tr>
+          <td class="code">{c.code}</td>
+          <td lang="en">{c.name}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>{T.olympiad}</h2>
+  <ul>
+    {cv.teaching.olympiad.map((o) => <li>{o}</li>)}
+  </ul>
+
+  <h2>{T.outreach}</h2>
+  <EntryList entries={cv.outreach} />
+</Base>
+
+<style>
+  .courses td {
+    border: 0;
+    padding: 0.2rem 1.25rem 0.2rem 0;
+  }
+  .code {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+  }
+</style>

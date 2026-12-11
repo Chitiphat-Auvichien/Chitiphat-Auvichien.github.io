@@ -1,0 +1,44 @@
+---
+// Shows public/photo.jpg if it exists, otherwise an initials monogram.
+import fs from 'node:fs';
+import path from 'node:path';
+import { getData, splitPath } from '../i18n';
+
+const { size = 160 } = Astro.props as { size?: number };
+const { lang } = splitPath(Astro.url.pathname);
+const { profile } = getData(lang);
+const hasPhoto = fs.existsSync(path.join(process.cwd(), 'public', 'photo.jpg'));
+---
+{hasPhoto ? (
+  <img
+    class="avatar"
+    src="/photo.jpg"
+    alt={lang === 'th' ? `รูปของ ${profile.name}` : `Portrait of ${profile.name}`}
+    width={size}
+    height={size}
+    style={`--size:${size}px`}
+  />
+) : (
+  <div class="avatar monogram" role="img" aria-label={`${profile.name} (initials)`} style={`--size:${size}px`}>
+    {profile.initials}
+  </div>
+)}
+
+<style>
+  .avatar {
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+  }
+  .monogram {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: calc(var(--size) * 0.26);
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+</style>

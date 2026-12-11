@@ -1,0 +1,22 @@
+{
+  "name": "chitiphat-auvichien-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "cv-pdf": "node --disable-warning=ExperimentalWarning scripts/cv-pdf.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/rss": "^4.0.20",
+    "@fontsource-variable/arimo": "^5.3.0",
+    "@fontsource-variable/noto-sans-thai": "^5.3.0",
+    "astro": "^7.4.14",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
+  }
+}
